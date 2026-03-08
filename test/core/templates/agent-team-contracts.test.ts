@@ -17,13 +17,20 @@ describe('agent-team skill contracts', () => {
 
     for (const text of [applySkill, applyCommand]) {
       expect(text).toContain('Codex shared-context protocol');
+      expect(text).toContain('seven-stage decision loop');
+      expect(text).toContain('Stage 1 - Situation Assessment (Cynefin)');
+      expect(text).toContain('Stage 5 - Shared Mental Model (SMM)');
+      expect(text).toContain('Entry:');
+      expect(text).toContain('Output:');
       expect(text).toContain('agent-team/shared-context.md');
       expect(text).toContain('agent-team/decision-log.md');
       expect(text).toContain('agent-team/handoff-log.md');
-      expect(text).toContain('Value-of-Information (VoI) plan');
+      expect(text).toContain('Information-Seeking (Value-of-Information, VoI)');
+      expect(text).toContain('Current strategy protocol field aligned to Stage 4 output');
       expect(text).toContain('Beliefs, Desires, Intentions');
       expect(text).toContain('OODA cadence');
-      expect(text).toContain('MAPE-K reassessment triggers');
+      expect(text).toContain('MAPE-K with OODA cadence');
+      expect(text).toContain('Escalation triggers (belief conflict, blocked intention, repeated failure, critical discovery, risk escalation)');
       expect(text).toContain('If context compaction occurs');
     }
   });
@@ -57,6 +64,10 @@ describe('agent-team skill contracts', () => {
       expect(text).toContain('Skill Contract');
       expect(text).toContain('LLM Adherence');
       expect(text).toContain('Value-of-Information (VoI) probing clauses and thresholds');
+      expect(text).toContain('Cynefin/Situation-Assessment stage references');
+      expect(text).toContain('Shared Mental Model (SMM) fields and access clauses');
+      expect(text).toContain('Current strategy protocol alignment clauses');
+      expect(text).toContain('Escalation trigger clauses');
       expect(text).toContain('OODA cadence clauses');
       expect(text).toContain('MAPE-K reassessment triggers');
       expect(text).toContain('Compliance-mode end-to-end validation');

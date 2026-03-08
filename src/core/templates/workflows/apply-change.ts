@@ -63,16 +63,40 @@ export function getApplyChangeSkillTemplate(): SkillTemplate {
      - \`openspec/changes/<name>/agent-team/shared-context.md\`
      - \`openspec/changes/<name>/agent-team/decision-log.md\`
      - \`openspec/changes/<name>/agent-team/handoff-log.md\`
-   - Before spawning each sub-agent, record:
-     - Situation Assessment (Cynefin distribution + confidence)
-     - Severity/Progress gate (Act Now / Probe First / Plan Deliberately)
-     - Active strategy protocol (Sense-Categorize/Analyze/Probe/Act)
-     - Value-of-Information (VoI) plan (top uncertainties, probes, evidence threshold)
-     - OODA cadence (Observe-Orient-Decide-Act checkpoint interval and reporting owner)
-     - MAPE-K reassessment triggers (monitor signals, adaptation rules, and knowledge updates)
-     - Current constraints, blockers, and escalation thresholds
+   - Before spawning each sub-agent, complete the seven-stage decision loop (required) and write each stage in \`agent-team/decision-log.md\`:
+     - Stage 1 - Situation Assessment (Cynefin)
+       - Entry: latest task context, design constraints, and known risks
+       - Output: Cynefin distribution + confidence + dominant uncertainty
+       - Reassess trigger: confidence below threshold or conflicting evidence
+     - Stage 2 - Severity/Progress Gating
+       - Entry: Stage 1 output + impact/likelihood signal
+       - Output: gate decision (Act Now / Probe First / Plan Deliberately) + rationale
+       - Escalation trigger: high-impact and high-likelihood risk
+     - Stage 3 - Information-Seeking (Value-of-Information, VoI)
+       - Entry: unresolved uncertainties from Stages 1-2
+       - Output: prioritized probes, evidence threshold, and stop condition
+       - Reassess trigger: probes fail to reduce uncertainty to threshold
+     - Stage 4 - Strategy Selection
+       - Entry: Stage 2 gate + Stage 3 VoI outputs
+       - Output: current strategy protocol (Sense-Categorize/Analyze/Probe/Act) + success criteria
+       - Escalation trigger: selected protocol cannot satisfy constraints
+     - Stage 5 - Shared Mental Model (SMM)
+       - Entry: Stage 4 strategy + team/task decomposition
+       - Output: shared roles, interfaces, artifact ownership, and handoff points
+       - Reassess trigger: role ambiguity, interface conflict, or handoff mismatch
+     - Stage 6 - BDI Alignment
+       - Entry: Stage 5 SMM output + assigned responsibilities
+       - Output: explicit Beliefs, Desires, and Intentions per agent
+       - Escalation trigger: belief conflict, blocked intention, or repeated failure
+     - Stage 7 - Monitoring & Adaptation (MAPE-K with OODA cadence)
+       - Entry: active execution state + Stage 4 strategy + Stage 6 BDI
+       - Output: monitor signals, OODA checkpoint cadence, adaptation rules, knowledge updates
+       - Reassess trigger: risk escalation, critical discovery, or progress stall
+   - Record current constraints, blockers, and escalation thresholds.
    - Every sub-agent instruction MUST include:
      - Shared context file paths and required read-before-action rule
+     - SMM access fields (shared roles/interfaces, owned artifacts, handoff dependencies)
+     - Current strategy protocol field aligned to Stage 4 output
      - VoI probe objective and stop condition for each unresolved critical uncertainty
      - BDI initialization (Beliefs, Desires, Intentions)
      - OODA cadence reporting expectation at each checkpoint
@@ -247,16 +271,40 @@ export function getOpsxApplyCommandTemplate(): CommandTemplate {
      - \`openspec/changes/<name>/agent-team/shared-context.md\`
      - \`openspec/changes/<name>/agent-team/decision-log.md\`
      - \`openspec/changes/<name>/agent-team/handoff-log.md\`
-   - Before spawning each sub-agent, record:
-     - Situation Assessment (Cynefin distribution + confidence)
-     - Severity/Progress gate (Act Now / Probe First / Plan Deliberately)
-     - Active strategy protocol (Sense-Categorize/Analyze/Probe/Act)
-     - Value-of-Information (VoI) plan (top uncertainties, probes, evidence threshold)
-     - OODA cadence (Observe-Orient-Decide-Act checkpoint interval and reporting owner)
-     - MAPE-K reassessment triggers (monitor signals, adaptation rules, and knowledge updates)
-     - Current constraints, blockers, and escalation thresholds
+   - Before spawning each sub-agent, complete the seven-stage decision loop (required) and write each stage in \`agent-team/decision-log.md\`:
+     - Stage 1 - Situation Assessment (Cynefin)
+       - Entry: latest task context, design constraints, and known risks
+       - Output: Cynefin distribution + confidence + dominant uncertainty
+       - Reassess trigger: confidence below threshold or conflicting evidence
+     - Stage 2 - Severity/Progress Gating
+       - Entry: Stage 1 output + impact/likelihood signal
+       - Output: gate decision (Act Now / Probe First / Plan Deliberately) + rationale
+       - Escalation trigger: high-impact and high-likelihood risk
+     - Stage 3 - Information-Seeking (Value-of-Information, VoI)
+       - Entry: unresolved uncertainties from Stages 1-2
+       - Output: prioritized probes, evidence threshold, and stop condition
+       - Reassess trigger: probes fail to reduce uncertainty to threshold
+     - Stage 4 - Strategy Selection
+       - Entry: Stage 2 gate + Stage 3 VoI outputs
+       - Output: current strategy protocol (Sense-Categorize/Analyze/Probe/Act) + success criteria
+       - Escalation trigger: selected protocol cannot satisfy constraints
+     - Stage 5 - Shared Mental Model (SMM)
+       - Entry: Stage 4 strategy + team/task decomposition
+       - Output: shared roles, interfaces, artifact ownership, and handoff points
+       - Reassess trigger: role ambiguity, interface conflict, or handoff mismatch
+     - Stage 6 - BDI Alignment
+       - Entry: Stage 5 SMM output + assigned responsibilities
+       - Output: explicit Beliefs, Desires, and Intentions per agent
+       - Escalation trigger: belief conflict, blocked intention, or repeated failure
+     - Stage 7 - Monitoring & Adaptation (MAPE-K with OODA cadence)
+       - Entry: active execution state + Stage 4 strategy + Stage 6 BDI
+       - Output: monitor signals, OODA checkpoint cadence, adaptation rules, knowledge updates
+       - Reassess trigger: risk escalation, critical discovery, or progress stall
+   - Record current constraints, blockers, and escalation thresholds.
    - Every sub-agent instruction MUST include:
      - Shared context file paths and required read-before-action rule
+     - SMM access fields (shared roles/interfaces, owned artifacts, handoff dependencies)
+     - Current strategy protocol field aligned to Stage 4 output
      - VoI probe objective and stop condition for each unresolved critical uncertainty
      - BDI initialization (Beliefs, Desires, Intentions)
      - OODA cadence reporting expectation at each checkpoint

@@ -167,12 +167,21 @@ describe('openspec CLI e2e basics', () => {
 
       const applySkill = await fs.readFile(applySkillPath, 'utf-8');
       expect(applySkill).toContain('Codex shared-context protocol');
+      expect(applySkill).toContain('seven-stage decision loop');
+      expect(applySkill).toContain('Situation Assessment (Cynefin)');
+      expect(applySkill).toContain('Shared Mental Model (SMM)');
+      expect(applySkill).toContain('Current strategy protocol field aligned to Stage 4 output');
       expect(applySkill).toContain('agent-team/shared-context.md');
+      expect(applySkill).toContain('Escalation triggers');
       expect(applySkill).toContain('Beliefs, Desires, Intentions');
 
       const verifySkill = await fs.readFile(verifySkillPath, 'utf-8');
       expect(verifySkill).toContain('Skill Contract');
       expect(verifySkill).toContain('LLM Adherence');
+      expect(verifySkill).toContain('Cynefin/Situation-Assessment stage references');
+      expect(verifySkill).toContain('Shared Mental Model (SMM) fields and access clauses');
+      expect(verifySkill).toContain('Current strategy protocol alignment clauses');
+      expect(verifySkill).toContain('Escalation trigger clauses');
       expect(verifySkill).toContain('Compliance-mode end-to-end validation');
     });
 
