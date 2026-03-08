@@ -67,10 +67,16 @@ export function getApplyChangeSkillTemplate(): SkillTemplate {
      - Situation Assessment (Cynefin distribution + confidence)
      - Severity/Progress gate (Act Now / Probe First / Plan Deliberately)
      - Active strategy protocol (Sense-Categorize/Analyze/Probe/Act)
+     - Value-of-Information (VoI) plan (top uncertainties, probes, evidence threshold)
+     - OODA cadence (Observe-Orient-Decide-Act checkpoint interval and reporting owner)
+     - MAPE-K reassessment triggers (monitor signals, adaptation rules, and knowledge updates)
      - Current constraints, blockers, and escalation thresholds
    - Every sub-agent instruction MUST include:
      - Shared context file paths and required read-before-action rule
+     - VoI probe objective and stop condition for each unresolved critical uncertainty
      - BDI initialization (Beliefs, Desires, Intentions)
+     - OODA cadence reporting expectation at each checkpoint
+     - MAPE-K adaptation clause for strategy/BDI updates when triggers fire
      - Escalation triggers (belief conflict, blocked intention, repeated failure, critical discovery, risk escalation)
    - After each major action or handoff, append updates to shared context artifacts.
    - If context compaction occurs, restore state from these artifacts before continuing execution.
@@ -245,10 +251,16 @@ export function getOpsxApplyCommandTemplate(): CommandTemplate {
      - Situation Assessment (Cynefin distribution + confidence)
      - Severity/Progress gate (Act Now / Probe First / Plan Deliberately)
      - Active strategy protocol (Sense-Categorize/Analyze/Probe/Act)
+     - Value-of-Information (VoI) plan (top uncertainties, probes, evidence threshold)
+     - OODA cadence (Observe-Orient-Decide-Act checkpoint interval and reporting owner)
+     - MAPE-K reassessment triggers (monitor signals, adaptation rules, and knowledge updates)
      - Current constraints, blockers, and escalation thresholds
    - Every sub-agent instruction MUST include:
      - Shared context file paths and required read-before-action rule
+     - VoI probe objective and stop condition for each unresolved critical uncertainty
      - BDI initialization (Beliefs, Desires, Intentions)
+     - OODA cadence reporting expectation at each checkpoint
+     - MAPE-K adaptation clause for strategy/BDI updates when triggers fire
      - Escalation triggers (belief conflict, blocked intention, repeated failure, critical discovery, risk escalation)
    - After each major action or handoff, append updates to shared context artifacts.
    - If context compaction occurs, restore state from these artifacts before continuing execution.

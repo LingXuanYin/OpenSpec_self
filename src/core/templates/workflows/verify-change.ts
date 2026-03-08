@@ -119,7 +119,10 @@ export function getVerifyChangeSkillTemplate(): SkillTemplate {
    - Required markers include:
      - Shared context protocol and explicit handoff artifacts
      - Cynefin/Situation-Assessment stage references
+     - Value-of-Information (VoI) probing clauses and thresholds
      - SMM + BDI contract clauses
+     - OODA cadence clauses for Observe-Orient-Decide-Act checkpoints
+     - MAPE-K reassessment triggers (Monitor-Analyze-Plan-Execute over Knowledge)
      - Escalation trigger clauses
      - Compaction recovery instructions
    - Missing required markers:
@@ -130,6 +133,7 @@ export function getVerifyChangeSkillTemplate(): SkillTemplate {
 
    - Verify instructions explicitly enforce behavior, not optional suggestions.
    - Confirm mandatory wording exists for key clauses (MUST/SHALL or explicit required behavior).
+   - Confirm stage coverage clauses exist for Situation, Severity, VoI, Strategy, SMM, BDI, OODA cadence, and MAPE-K reassessment.
    - Confirm deterministic adherence rubric markers exist (section headers + semantic markers, not brittle full-string matching).
    - Missing adherence clauses:
      - Add CRITICAL: "LLM adherence clause missing: <clause>"
@@ -330,7 +334,10 @@ export function getOpsxVerifyCommandTemplate(): CommandTemplate {
    - Required markers include:
      - Shared context protocol and explicit handoff artifacts
      - Cynefin/Situation-Assessment stage references
+     - Value-of-Information (VoI) probing clauses and thresholds
      - SMM + BDI contract clauses
+     - OODA cadence clauses for Observe-Orient-Decide-Act checkpoints
+     - MAPE-K reassessment triggers (Monitor-Analyze-Plan-Execute over Knowledge)
      - Escalation trigger clauses
      - Compaction recovery instructions
    - Missing required markers:
@@ -341,6 +348,7 @@ export function getOpsxVerifyCommandTemplate(): CommandTemplate {
 
    - Verify instructions explicitly enforce behavior, not optional suggestions.
    - Confirm mandatory wording exists for key clauses (MUST/SHALL or explicit required behavior).
+   - Confirm stage coverage clauses exist for Situation, Severity, VoI, Strategy, SMM, BDI, OODA cadence, and MAPE-K reassessment.
    - Confirm deterministic adherence rubric markers exist (section headers + semantic markers, not brittle full-string matching).
    - Missing adherence clauses:
      - Add CRITICAL: "LLM adherence clause missing: <clause>"

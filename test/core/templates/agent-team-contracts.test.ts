@@ -20,7 +20,10 @@ describe('agent-team skill contracts', () => {
       expect(text).toContain('agent-team/shared-context.md');
       expect(text).toContain('agent-team/decision-log.md');
       expect(text).toContain('agent-team/handoff-log.md');
+      expect(text).toContain('Value-of-Information (VoI) plan');
       expect(text).toContain('Beliefs, Desires, Intentions');
+      expect(text).toContain('OODA cadence');
+      expect(text).toContain('MAPE-K reassessment triggers');
       expect(text).toContain('If context compaction occurs');
     }
   });
@@ -53,10 +56,12 @@ describe('agent-team skill contracts', () => {
       expect(text).toContain('Create a report structure with five dimensions');
       expect(text).toContain('Skill Contract');
       expect(text).toContain('LLM Adherence');
+      expect(text).toContain('Value-of-Information (VoI) probing clauses and thresholds');
+      expect(text).toContain('OODA cadence clauses');
+      expect(text).toContain('MAPE-K reassessment triggers');
       expect(text).toContain('Compliance-mode end-to-end validation');
       expect(text).toContain('Skipped (no evidence)');
       expect(text).toContain('Codex shared-context contract');
     }
   });
 });
-
