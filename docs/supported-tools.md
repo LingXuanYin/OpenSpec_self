@@ -17,6 +17,25 @@ By default, OpenSpec uses the `core` profile, which includes:
 
 You can enable expanded workflows (`new`, `continue`, `ff`, `verify`, `sync`, `bulk-archive`, `onboard`) via `openspec config profile`, then run `openspec update`.
 
+## Native Agent-Team Capability (Codex-First)
+
+For agent-team planning and verification, OpenSpec currently treats **Codex** as the primary confirmed target.
+
+Evidence policy:
+- Use Context7 for discovery.
+- Validate against official docs.
+- If the official evidence is older than 7 days, mark it **unconfirmed** until refreshed.
+
+Snapshot date: **2026-03-09**
+
+| Tool | Native agent-team evidence | Last update evidence | Status |
+|------|----------------------------|----------------------|--------|
+| Codex | https://developers.openai.com/codex/multi-agent | 2026-03-08 | Confirmed |
+| Codex (concepts) | https://developers.openai.com/codex/concepts/multi-agents | 2026-03-08 | Confirmed |
+| Gemini CLI | https://geminicli.com/docs/core/subagents/ | 2026-03-08 | Reference only (not primary target in this change) |
+| Claude Code | https://code.claude.com/docs/en/sub-agents | 2026-02-28 | Unconfirmed (stale evidence) |
+| Claude Code | https://code.claude.com/docs/en/agent-teams | 2026-02-26 | Unconfirmed (stale evidence) |
+
 ## Tool Directory Reference
 
 | Tool (ID) | Skills path pattern | Command path pattern |

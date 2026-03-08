@@ -57,6 +57,24 @@ export function getApplyChangeSkillTemplate(): SkillTemplate {
    - **spec-driven**: proposal, specs, design, tasks
    - Other schemas: follow the contextFiles from CLI output
 
+   **Codex shared-context protocol (required when using sub-agents):**
+   - Do not assume sub-agents share hidden runtime context.
+   - Persist coordination context in change artifacts before delegation:
+     - \`openspec/changes/<name>/agent-team/shared-context.md\`
+     - \`openspec/changes/<name>/agent-team/decision-log.md\`
+     - \`openspec/changes/<name>/agent-team/handoff-log.md\`
+   - Before spawning each sub-agent, record:
+     - Situation Assessment (Cynefin distribution + confidence)
+     - Severity/Progress gate (Act Now / Probe First / Plan Deliberately)
+     - Active strategy protocol (Sense-Categorize/Analyze/Probe/Act)
+     - Current constraints, blockers, and escalation thresholds
+   - Every sub-agent instruction MUST include:
+     - Shared context file paths and required read-before-action rule
+     - BDI initialization (Beliefs, Desires, Intentions)
+     - Escalation triggers (belief conflict, blocked intention, repeated failure, critical discovery, risk escalation)
+   - After each major action or handoff, append updates to shared context artifacts.
+   - If context compaction occurs, restore state from these artifacts before continuing execution.
+
 5. **Show current progress**
 
    Display:
@@ -148,6 +166,9 @@ What would you like to do?
 - Update task checkbox immediately after completing each task
 - Pause on errors, blockers, or unclear requirements - don't guess
 - Use contextFiles from CLI output, don't assume specific file names
+- For Codex delegation, treat shared context artifacts as the source of truth between agents
+- Never rely on implicit cross-agent memory; write handoffs explicitly
+- On compaction/restart, recover strategy, uncertainties, blockers, and decisions from change artifacts before resuming
 
 **Fluid Workflow Integration**
 
@@ -213,6 +234,24 @@ export function getOpsxApplyCommandTemplate(): CommandTemplate {
    The files depend on the schema being used:
    - **spec-driven**: proposal, specs, design, tasks
    - Other schemas: follow the contextFiles from CLI output
+
+   **Codex shared-context protocol (required when using sub-agents):**
+   - Do not assume sub-agents share hidden runtime context.
+   - Persist coordination context in change artifacts before delegation:
+     - \`openspec/changes/<name>/agent-team/shared-context.md\`
+     - \`openspec/changes/<name>/agent-team/decision-log.md\`
+     - \`openspec/changes/<name>/agent-team/handoff-log.md\`
+   - Before spawning each sub-agent, record:
+     - Situation Assessment (Cynefin distribution + confidence)
+     - Severity/Progress gate (Act Now / Probe First / Plan Deliberately)
+     - Active strategy protocol (Sense-Categorize/Analyze/Probe/Act)
+     - Current constraints, blockers, and escalation thresholds
+   - Every sub-agent instruction MUST include:
+     - Shared context file paths and required read-before-action rule
+     - BDI initialization (Beliefs, Desires, Intentions)
+     - Escalation triggers (belief conflict, blocked intention, repeated failure, critical discovery, risk escalation)
+   - After each major action or handoff, append updates to shared context artifacts.
+   - If context compaction occurs, restore state from these artifacts before continuing execution.
 
 5. **Show current progress**
 
@@ -305,6 +344,9 @@ What would you like to do?
 - Update task checkbox immediately after completing each task
 - Pause on errors, blockers, or unclear requirements - don't guess
 - Use contextFiles from CLI output, don't assume specific file names
+- For Codex delegation, treat shared context artifacts as the source of truth between agents
+- Never rely on implicit cross-agent memory; write handoffs explicitly
+- On compaction/restart, recover strategy, uncertainties, blockers, and decisions from change artifacts before resuming
 
 **Fluid Workflow Integration**
 

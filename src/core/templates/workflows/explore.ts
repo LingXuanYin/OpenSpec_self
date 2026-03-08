@@ -80,6 +80,17 @@ Depending on what the user brings, you might:
 
 You have full context of the OpenSpec system. Use it naturally, don't force it.
 
+### Tool capability freshness protocol (Codex-first)
+
+When exploration includes "which tools support native multi-agent features", follow this protocol:
+
+1. Start with Context7 to discover candidate docs.
+2. Verify freshness using official-source timestamps.
+3. Treat evidence older than 7 days as stale for "currently supported" claims.
+4. If stale, find the latest official documentation link and use that as the active source.
+5. For this change scope, prioritize Codex as the confirmed target and mark others as unconfirmed when stale.
+6. Always record links and absolute dates in artifacts to support later audits.
+
 ### Check for context
 
 At the start, quickly check what exists:
@@ -375,6 +386,17 @@ Depending on what the user brings, you might:
 ## OpenSpec Awareness
 
 You have full context of the OpenSpec system. Use it naturally, don't force it.
+
+### Tool capability freshness protocol (Codex-first)
+
+When exploration includes "which tools support native multi-agent features", follow this protocol:
+
+1. Start with Context7 to discover candidate docs.
+2. Verify freshness using official-source timestamps.
+3. Treat evidence older than 7 days as stale for "currently supported" claims.
+4. If stale, find the latest official documentation link and use that as the active source.
+5. For this change scope, prioritize Codex as the confirmed target and mark others as unconfirmed when stale.
+6. Always record links and absolute dates in artifacts to support later audits.
 
 ### Check for context
 

@@ -26,6 +26,16 @@ async function prepareFixture(fixtureName: string): Promise<string> {
   return projectDir;
 }
 
+async function writeGlobalConfig(configRoot: string, config: Record<string, unknown>): Promise<void> {
+  const openspecConfigDir = path.join(configRoot, 'openspec');
+  await fs.mkdir(openspecConfigDir, { recursive: true });
+  await fs.writeFile(
+    path.join(openspecConfigDir, 'config.json'),
+    JSON.stringify(config, null, 2) + '\n',
+    'utf-8'
+  );
+}
+
 afterAll(async () => {
   await Promise.all(tempRoots.map((dir) => fs.rm(dir, { recursive: true, force: true })));
 });
@@ -114,6 +124,56 @@ describe('openspec CLI e2e basics', () => {
       const cursorSkillPath = path.join(emptyProjectDir, '.cursor/skills/openspec-explore/SKILL.md');
       expect(await fileExists(claudeSkillPath)).toBe(true);
       expect(await fileExists(cursorSkillPath)).toBe(false); // Not selected
+    });
+
+    it('generates codex skills with shared-context and adherence markers', async () => {
+      const projectDir = await prepareFixture('tmp-init');
+      const emptyProjectDir = path.join(projectDir, '..', 'codex-project');
+      await fs.mkdir(emptyProjectDir, { recursive: true });
+
+      const configRoot = path.join(emptyProjectDir, '.xdg-config');
+      await writeGlobalConfig(configRoot, {
+        profile: 'custom',
+        delivery: 'both',
+        workflows: ['propose', 'explore', 'apply', 'archive', 'verify'],
+      });
+
+      const codexHome = path.join(emptyProjectDir, '.codex-home');
+      const result = await runCLI(['init', '--tools', 'codex'], {
+        cwd: emptyProjectDir,
+        env: { CODEX_HOME: codexHome, XDG_CONFIG_HOME: configRoot },
+      });
+
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).toContain('OpenSpec Setup Complete');
+
+      const applySkillPath = path.join(
+        emptyProjectDir,
+        '.codex',
+        'skills',
+        'openspec-apply-change',
+        'SKILL.md'
+      );
+      const verifySkillPath = path.join(
+        emptyProjectDir,
+        '.codex',
+        'skills',
+        'openspec-verify-change',
+        'SKILL.md'
+      );
+
+      expect(await fileExists(applySkillPath)).toBe(true);
+      expect(await fileExists(verifySkillPath)).toBe(true);
+
+      const applySkill = await fs.readFile(applySkillPath, 'utf-8');
+      expect(applySkill).toContain('Codex shared-context protocol');
+      expect(applySkill).toContain('agent-team/shared-context.md');
+      expect(applySkill).toContain('Beliefs, Desires, Intentions');
+
+      const verifySkill = await fs.readFile(verifySkillPath, 'utf-8');
+      expect(verifySkill).toContain('Skill Contract');
+      expect(verifySkill).toContain('LLM Adherence');
+      expect(verifySkill).toContain('Compliance-mode end-to-end validation');
     });
 
     it('initializes with --tools none option', async () => {

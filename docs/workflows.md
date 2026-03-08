@@ -53,6 +53,18 @@ openspec config profile
 openspec update
 ```
 
+## Tool Capability Freshness Workflow (for Agent-Team Claims)
+
+When a workflow needs to state whether a tool has native multi-agent support:
+
+1. Discover candidate references with Context7.
+2. Confirm against official documentation links.
+3. Record absolute update dates/timestamps.
+4. If evidence is older than 7 days, mark support status as **unconfirmed**.
+5. Fall back to the latest official link before making a current-support claim.
+
+For this change stream, Codex is the primary confirmed target.
+
 ## Workflow Patterns (Expanded Mode)
 
 ### Quick Feature
@@ -232,7 +244,7 @@ The recommended completion flow:
 
 #### Verify: Check Your Work
 
-`/opsx:verify` validates implementation against your artifacts across three dimensions:
+`/opsx:verify` validates implementation against your artifacts across five dimensions:
 
 ```text
 You: /opsx:verify
@@ -260,10 +272,14 @@ AI:  Verifying add-auth...
      Warnings: 2
      Ready to archive: Yes (with warnings)
 
-     Recommendations:
-     1. Add test for session timeout scenario
-     2. Consider refactoring to event-driven as designed, or update design.md
+      Recommendations:
+      1. Add test for session timeout scenario
+      2. Consider refactoring to event-driven as designed, or update design.md
 ```
+
+For skill-centric changes, verify also reports:
+- **Skill Contract** (shared-context/SMM/BDI/escalation/recovery clauses)
+- **LLM Adherence** (required instruction-following markers)
 
 **What verify checks:**
 
@@ -272,6 +288,8 @@ AI:  Verifying add-auth...
 | Completeness | All tasks done, all requirements implemented, scenarios covered |
 | Correctness | Implementation matches spec intent, edge cases handled |
 | Coherence | Design decisions reflected in code, patterns consistent |
+| Skill Contract | Required multi-agent contract markers in generated skills |
+| LLM Adherence | Required instruction-following clauses and rubric markers |
 
 Verify won't block archive, but it surfaces issues you might want to address first.
 

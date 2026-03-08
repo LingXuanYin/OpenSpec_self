@@ -9,7 +9,7 @@ import type { SkillTemplate, CommandTemplate } from '../types.js';
 export function getVerifyChangeSkillTemplate(): SkillTemplate {
   return {
     name: 'openspec-verify-change',
-    description: 'Verify implementation matches change artifacts. Use when the user wants to validate that implementation is complete, correct, and coherent before archiving.',
+    description: 'Verify implementation matches change artifacts. Use when the user wants to validate completeness, correctness, coherence, skill contracts, and LLM adherence before archiving.',
     instructions: `Verify that an implementation matches the change artifacts (specs, tasks, design).
 
 **Input**: Optionally specify a change name. If omitted, check if it can be inferred from conversation context. If vague or ambiguous you MUST prompt for available changes.
@@ -44,10 +44,12 @@ export function getVerifyChangeSkillTemplate(): SkillTemplate {
 
 4. **Initialize verification report structure**
 
-   Create a report structure with three dimensions:
+   Create a report structure with five dimensions:
    - **Completeness**: Track tasks and spec coverage
    - **Correctness**: Track requirement implementation and scenario coverage
    - **Coherence**: Track design adherence and pattern consistency
+   - **Skill Contract**: Track required agent-team contract markers in generated skills
+   - **LLM Adherence**: Track mandatory instruction-following clauses and escalation rules
 
    Each dimension can have CRITICAL, WARNING, or SUGGESTION issues.
 
@@ -108,18 +110,52 @@ export function getVerifyChangeSkillTemplate(): SkillTemplate {
      - Add SUGGESTION: "Code pattern deviation: <details>"
      - Recommendation: "Consider following project pattern: <example>"
 
-8. **Generate Verification Report**
+8. **Verify Skill Contract**
+
+   - Evaluate generated skill content for required agent-team contract markers.
+   - For Codex flows, prioritize evidence from:
+     - \`.codex/skills/openspec-*/SKILL.md\` (generated output)
+     - Updated workflow templates in \`src/core/templates/workflows/\` (source contract)
+   - Required markers include:
+     - Shared context protocol and explicit handoff artifacts
+     - Cynefin/Situation-Assessment stage references
+     - SMM + BDI contract clauses
+     - Escalation trigger clauses
+     - Compaction recovery instructions
+   - Missing required markers:
+     - Add CRITICAL: "Skill contract clause missing: <clause>"
+     - Recommendation: "Add clause to <file> and regenerate skills"
+
+9. **Verify LLM Adherence**
+
+   - Verify instructions explicitly enforce behavior, not optional suggestions.
+   - Confirm mandatory wording exists for key clauses (MUST/SHALL or explicit required behavior).
+   - Confirm deterministic adherence rubric markers exist (section headers + semantic markers, not brittle full-string matching).
+   - Missing adherence clauses:
+     - Add CRITICAL: "LLM adherence clause missing: <clause>"
+     - Recommendation: "Add explicit required instruction in <file>"
+
+10. **Compliance-mode end-to-end validation**
+
+   - If this change updates skill templates or generated skill contracts, run compliance-mode checks:
+     - Validate generated skill artifacts against required marker rubric
+     - Confirm Codex shared-context contract appears in generated instructions
+   - If compliance checks cannot run, report as WARNING with reason and required follow-up.
+
+11. **Generate Verification Report**
 
    **Summary Scorecard**:
    \`\`\`
    ## Verification Report: <change-name>
 
    ### Summary
-   | Dimension    | Status           |
-   |--------------|------------------|
-   | Completeness | X/Y tasks, N reqs|
-   | Correctness  | M/N reqs covered |
-   | Coherence    | Followed/Issues  |
+   | Dimension      | Status              |
+   |----------------|---------------------|
+   | Completeness   | X/Y tasks, N reqs   |
+   | Correctness    | M/N reqs covered    |
+   | Coherence      | Followed/Issues     |
+   | Skill Contract | Passed/Warn/Critical|
+   | LLM Adherence  | Passed/Warn/Critical|
    \`\`\`
 
    **Issues by Priority**:
@@ -127,11 +163,14 @@ export function getVerifyChangeSkillTemplate(): SkillTemplate {
    1. **CRITICAL** (Must fix before archive):
       - Incomplete tasks
       - Missing requirement implementations
+      - Missing skill-contract clauses
+      - Missing LLM-adherence clauses
       - Each with specific, actionable recommendation
 
    2. **WARNING** (Should fix):
       - Spec/design divergences
       - Missing scenario coverage
+      - Compliance-mode checks skipped or partially executed
       - Each with specific recommendation
 
    3. **SUGGESTION** (Nice to fix):
@@ -149,14 +188,17 @@ export function getVerifyChangeSkillTemplate(): SkillTemplate {
 - **Completeness**: Focus on objective checklist items (checkboxes, requirements list)
 - **Correctness**: Use keyword search, file path analysis, reasonable inference - don't require perfect certainty
 - **Coherence**: Look for glaring inconsistencies, don't nitpick style
+- **Skill Contract**: Require explicit contract markers; absence of required markers is CRITICAL
+- **LLM Adherence**: Verify mandatory behavioral clauses and deterministic rubric markers
 - **False Positives**: When uncertain, prefer SUGGESTION over WARNING, WARNING over CRITICAL
 - **Actionability**: Every issue must have a specific recommendation with file/line references where applicable
 
 **Graceful Degradation**
 
 - If only tasks.md exists: verify task completion only, skip spec/design checks
-- If tasks + specs exist: verify completeness and correctness, skip design
-- If full artifacts: verify all three dimensions
+- If tasks + specs exist: verify completeness and correctness, then run skill/adherence checks only if skill artifacts are available
+- If full artifacts: verify all five dimensions when evidence exists
+- If generated skills are unavailable, mark Skill Contract and LLM Adherence as "Skipped (no evidence)" instead of passing silently
 - Always note which checks were skipped and why
 
 **Output Format**
@@ -176,7 +218,7 @@ Use clear markdown with:
 export function getOpsxVerifyCommandTemplate(): CommandTemplate {
   return {
     name: 'OPSX: Verify',
-    description: 'Verify implementation matches change artifacts before archiving',
+    description: 'Verify implementation + skill contracts + LLM adherence before archiving',
     category: 'Workflow',
     tags: ['workflow', 'verify', 'experimental'],
     content: `Verify that an implementation matches the change artifacts (specs, tasks, design).
@@ -213,10 +255,12 @@ export function getOpsxVerifyCommandTemplate(): CommandTemplate {
 
 4. **Initialize verification report structure**
 
-   Create a report structure with three dimensions:
+   Create a report structure with five dimensions:
    - **Completeness**: Track tasks and spec coverage
    - **Correctness**: Track requirement implementation and scenario coverage
    - **Coherence**: Track design adherence and pattern consistency
+   - **Skill Contract**: Track required agent-team contract markers in generated skills
+   - **LLM Adherence**: Track mandatory instruction-following clauses and escalation rules
 
    Each dimension can have CRITICAL, WARNING, or SUGGESTION issues.
 
@@ -277,18 +321,52 @@ export function getOpsxVerifyCommandTemplate(): CommandTemplate {
      - Add SUGGESTION: "Code pattern deviation: <details>"
      - Recommendation: "Consider following project pattern: <example>"
 
-8. **Generate Verification Report**
+8. **Verify Skill Contract**
+
+   - Evaluate generated skill content for required agent-team contract markers.
+   - For Codex flows, prioritize evidence from:
+     - \`.codex/skills/openspec-*/SKILL.md\` (generated output)
+     - Updated workflow templates in \`src/core/templates/workflows/\` (source contract)
+   - Required markers include:
+     - Shared context protocol and explicit handoff artifacts
+     - Cynefin/Situation-Assessment stage references
+     - SMM + BDI contract clauses
+     - Escalation trigger clauses
+     - Compaction recovery instructions
+   - Missing required markers:
+     - Add CRITICAL: "Skill contract clause missing: <clause>"
+     - Recommendation: "Add clause to <file> and regenerate skills"
+
+9. **Verify LLM Adherence**
+
+   - Verify instructions explicitly enforce behavior, not optional suggestions.
+   - Confirm mandatory wording exists for key clauses (MUST/SHALL or explicit required behavior).
+   - Confirm deterministic adherence rubric markers exist (section headers + semantic markers, not brittle full-string matching).
+   - Missing adherence clauses:
+     - Add CRITICAL: "LLM adherence clause missing: <clause>"
+     - Recommendation: "Add explicit required instruction in <file>"
+
+10. **Compliance-mode end-to-end validation**
+
+   - If this change updates skill templates or generated skill contracts, run compliance-mode checks:
+     - Validate generated skill artifacts against required marker rubric
+     - Confirm Codex shared-context contract appears in generated instructions
+   - If compliance checks cannot run, report as WARNING with reason and required follow-up.
+
+11. **Generate Verification Report**
 
    **Summary Scorecard**:
    \`\`\`
    ## Verification Report: <change-name>
 
    ### Summary
-   | Dimension    | Status           |
-   |--------------|------------------|
-   | Completeness | X/Y tasks, N reqs|
-   | Correctness  | M/N reqs covered |
-   | Coherence    | Followed/Issues  |
+   | Dimension      | Status              |
+   |----------------|---------------------|
+   | Completeness   | X/Y tasks, N reqs   |
+   | Correctness    | M/N reqs covered    |
+   | Coherence      | Followed/Issues     |
+   | Skill Contract | Passed/Warn/Critical|
+   | LLM Adherence  | Passed/Warn/Critical|
    \`\`\`
 
    **Issues by Priority**:
@@ -296,11 +374,14 @@ export function getOpsxVerifyCommandTemplate(): CommandTemplate {
    1. **CRITICAL** (Must fix before archive):
       - Incomplete tasks
       - Missing requirement implementations
+      - Missing skill-contract clauses
+      - Missing LLM-adherence clauses
       - Each with specific, actionable recommendation
 
    2. **WARNING** (Should fix):
       - Spec/design divergences
       - Missing scenario coverage
+      - Compliance-mode checks skipped or partially executed
       - Each with specific recommendation
 
    3. **SUGGESTION** (Nice to fix):
@@ -318,14 +399,17 @@ export function getOpsxVerifyCommandTemplate(): CommandTemplate {
 - **Completeness**: Focus on objective checklist items (checkboxes, requirements list)
 - **Correctness**: Use keyword search, file path analysis, reasonable inference - don't require perfect certainty
 - **Coherence**: Look for glaring inconsistencies, don't nitpick style
+- **Skill Contract**: Require explicit contract markers; absence of required markers is CRITICAL
+- **LLM Adherence**: Verify mandatory behavioral clauses and deterministic rubric markers
 - **False Positives**: When uncertain, prefer SUGGESTION over WARNING, WARNING over CRITICAL
 - **Actionability**: Every issue must have a specific recommendation with file/line references where applicable
 
 **Graceful Degradation**
 
 - If only tasks.md exists: verify task completion only, skip spec/design checks
-- If tasks + specs exist: verify completeness and correctness, skip design
-- If full artifacts: verify all three dimensions
+- If tasks + specs exist: verify completeness and correctness, then run skill/adherence checks only if skill artifacts are available
+- If full artifacts: verify all five dimensions when evidence exists
+- If generated skills are unavailable, mark Skill Contract and LLM Adherence as "Skipped (no evidence)" instead of passing silently
 - Always note which checks were skipped and why
 
 **Output Format**

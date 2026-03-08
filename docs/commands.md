@@ -317,7 +317,7 @@ AI:  Implementing add-dark-mode...
 
 ### `/opsx:verify`
 
-Validate that implementation matches your change artifacts. Checks completeness, correctness, and coherence.
+Validate that implementation matches your change artifacts. Checks completeness, correctness, coherence, skill contract coverage, and LLM adherence.
 
 **Syntax:**
 ```
@@ -330,7 +330,7 @@ Validate that implementation matches your change artifacts. Checks completeness,
 | `change-name` | No | Which change to verify (inferred from context if not provided) |
 
 **What it does:**
-- Checks three dimensions of implementation quality
+- Checks five dimensions of implementation quality
 - Searches codebase for implementation evidence
 - Reports issues categorized as CRITICAL, WARNING, or SUGGESTION
 - Does not block archive, but surfaces issues
@@ -342,6 +342,8 @@ Validate that implementation matches your change artifacts. Checks completeness,
 | **Completeness** | All tasks done, all requirements implemented, scenarios covered |
 | **Correctness** | Implementation matches spec intent, edge cases handled |
 | **Coherence** | Design decisions reflected in code, patterns consistent |
+| **Skill Contract** | Required multi-agent contract markers in generated skills (shared context, SMM/BDI, escalation, recovery) |
+| **LLM Adherence** | Required instruction-following clauses and deterministic rubric markers |
 
 **Example:**
 ```
@@ -375,11 +377,16 @@ AI:  Verifying add-dark-mode...
      2. Update design.md to reflect Tailwind usage, or refactor to use CSS variables
 ```
 
+For skill-centric changes, the report also includes:
+- **Skill Contract** (shared-context/SMM/BDI/escalation/recovery clauses)
+- **LLM Adherence** (required MUST/SHALL style instruction markers)
+
 **Tips:**
 - Run before archiving to catch mismatches early
 - Warnings don't block archive but indicate potential issues
 - Good for reviewing AI's work before committing
 - Can reveal drift between artifacts and implementation
+- For skill-centric changes, include compliance-oriented checks on generated skill artifacts (especially Codex skill outputs)
 
 ---
 
