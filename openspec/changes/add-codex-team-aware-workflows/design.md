@@ -127,3 +127,29 @@ Alternative considered:
 
 - Should `verify` default to `parallel` from the first Codex implementation, or should it remain conservative until the first test pass proves the prelude shape?
 - How much of the Codex-specific team-aware prelude should also be reflected in generated command prompts versus skills, given the user's preference that skills remain the primary control plane?
+
+## Implementation Notes
+
+### 2026-03-10 Apply Kickoff
+
+Current implementation entry point and recovery anchor for this change:
+
+- Work starts from the existing generation seams in `src/core/shared/skill-generation.ts`, `src/core/init.ts`, and `src/core/update.ts`.
+- Codex-specific behavior should be introduced as static generation transforms, not as a runtime orchestration engine.
+- Workflow templates under `src/core/templates/workflows/` remain the canonical shared bodies; Codex behavior should be layered through shared transform helpers rather than by cloning template trees.
+- Command generation must keep shared defaults while allowing explicit per-tool body transforms so Codex prompt content can diverge intentionally.
+- The first validation pass should target generation, init, update, adapter, and command parseability coverage before broader repository validation.
+- During implementation, compact recovery should rely on this change's proposal, design, specs, and tasks artifacts rather than chat history.
+
+Initial file targets:
+
+- `src/core/shared/skill-generation.ts`
+- `src/core/init.ts`
+- `src/core/update.ts`
+- `src/core/command-generation/`
+- `src/core/templates/workflows/`
+- `test/core/shared/skill-generation.test.ts`
+- `test/core/init.test.ts`
+- `test/core/update.test.ts`
+- `test/core/command-generation/adapters.test.ts`
+- `test/cli-e2e/`
