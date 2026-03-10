@@ -153,3 +153,19 @@ Initial file targets:
 - `test/core/update.test.ts`
 - `test/core/command-generation/adapters.test.ts`
 - `test/cli-e2e/`
+
+### 2026-03-10 Implementation Results
+
+Implemented outcome:
+
+- Added an explicit Codex workflow transform layer in shared generation so Codex skills and prompt bodies receive the same team-aware prelude without cloning workflow templates.
+- Kept the shared workflow templates as the source of truth and routed divergence through explicit `toolId` lookup during generation.
+- Preserved existing OpenCode slash-command normalization in the same transform path.
+- Wired `openspec init` and `openspec update` so Codex skills and prompts refresh consistently from the shared transform layer.
+
+Validation summary:
+
+- Targeted suites passed: `test/core/shared/skill-generation.test.ts`, `test/core/init.test.ts`, `test/core/update.test.ts`, and `test/cli-e2e/basic.test.ts`.
+- Full Vitest suite passed locally.
+- `openspec validate add-codex-team-aware-workflows --json` passed.
+- `openspec validate --all --json` reported two unrelated pre-existing invalid changes in the repository: `add-artifact-regeneration-support` and `schema-alias-support`.
