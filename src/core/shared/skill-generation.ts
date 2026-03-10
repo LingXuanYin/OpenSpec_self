@@ -30,6 +30,7 @@ import {
   type SkillTemplate,
 } from '../templates/skill-templates.js';
 import type { CommandContent } from '../command-generation/index.js';
+import { transformToHyphenCommands } from '../../utils/command-references.js';
 
 /**
  * Skill template with directory name and workflow ID mapping.
@@ -46,6 +47,115 @@ export interface SkillTemplateEntry {
 export interface CommandTemplateEntry {
   template: ReturnType<typeof getOpsxExploreCommandTemplate>;
   id: string;
+}
+
+type WorkflowMode = 'single' | 'delegate' | 'parallel';
+
+const PARALLEL_DEFAULT_WORKFLOWS = new Set([
+  'explore',
+  'propose',
+  'continue',
+  'apply',
+  'verify',
+  'ff',
+  'bulk-archive',
+]);
+
+const ARTIFACT_WRITER_WORKFLOWS = new Set([
+  'propose',
+  'continue',
+  'ff',
+  'sync',
+  'archive',
+]);
+
+function getDefaultMode(workflowId: string): WorkflowMode {
+  return PARALLEL_DEFAULT_WORKFLOWS.has(workflowId) ? 'parallel' : 'single';
+}
+
+function buildCodexTeamAwarePrelude(workflowId: string): string {
+  const defaultMode = getDefaultMode(workflowId);
+  const sections = [
+    '## Codex Team Protocol',
+    '',
+    'Use Codex as an agent team when it improves throughput, but keep one lead agent accountable for the final result.',
+    '',
+    '### Mode Selection',
+    '- Supported modes: `single`, `delegate`, `parallel`',
+    `- Default mode for this workflow: \`${defaultMode}\``,
+    '- Before major work, assess task scope, uncertainty, reversibility, coordination cost, and whether the work can be partitioned safely.',
+    '- Announce the selected mode early, and downgrade or escalate later if the safety or cost model changes.',
+    '',
+    '### Shared Mental Model',
+    '- Align on the objective, stop condition, relevant artifacts or files, and any ownership boundaries before parallel work begins.',
+    '- Give each delegated workstream a bounded scope and clear handoff back to the lead agent.',
+    '',
+    '### Escalation',
+    '- Escalate when requirements are ambiguous, risk is high, or safe ownership boundaries cannot be established.',
+    '- If the work is straightforward and no important decision is blocked, continue directly within the chosen mode.',
+    '',
+    '### Compact Recovery',
+    '- If the session is compacted or interrupted, reload the relevant change artifacts before continuing.',
+    '- Restore decisions, assumptions, blockers, and next steps from those artifacts instead of relying on hidden chat state.',
+    '- Before moving from planning into implementation, write the active mode, current assumptions, blockers, and next intended step into the change artifacts.',
+    '',
+    '### Resource Hygiene',
+    '- Keep delegated work bounded, integrate results promptly, and close or release unused workstreams once they are no longer needed.',
+    '- Record blockers or incomplete handoffs before shutting down a delegated workstream.',
+  ];
+
+  if (ARTIFACT_WRITER_WORKFLOWS.has(workflowId)) {
+    sections.push(
+      '',
+      '### Single-Writer Rule',
+      '- This workflow is artifact-producing: sub-agents may analyze, critique, outline, or prepare bounded inputs, but exactly one lead agent owns each final artifact write.',
+      '- Never allow concurrent final writes to the same artifact.',
+      '- Prefer parallel analysis with serial final artifact authoring.'
+    );
+  }
+
+  if (workflowId === 'apply') {
+    sections.push(
+      '',
+      '### Apply Mode Guidance',
+      '- Default to `parallel` when tasks can be partitioned into bounded ownership areas.',
+      '- Require explicit ownership boundaries for each delegated implementation slice.',
+      '- If edits would overlap or ownership is unsafe, downgrade the workflow to `delegate` or `single` before making changes.',
+      '- Final change-artifact updates and task-file checkbox writes remain lead-owned even when implementation work is parallelized.'
+    );
+  }
+
+  return sections.join('\n');
+}
+
+function applyToolWorkflowTransform(
+  toolId: string | undefined,
+  workflowId: string,
+  instructions: string
+): string {
+  if (toolId === 'codex') {
+    return `${buildCodexTeamAwarePrelude(workflowId)}\n\n${instructions}`;
+  }
+
+  return instructions;
+}
+
+/**
+ * Applies explicit tool-specific workflow transforms while preserving the shared
+ * workflow templates as the source of truth.
+ */
+export function transformWorkflowInstructions(
+  toolId: string | undefined,
+  workflowId: string,
+  instructions: string
+): string {
+  const transformed = applyToolWorkflowTransform(toolId, workflowId, instructions);
+
+  if (toolId === 'opencode') {
+    return transformToHyphenCommands(transformed);
+  }
+
+  return transformed;
 }
 
 /**
@@ -104,8 +214,12 @@ export function getCommandTemplates(workflowFilter?: readonly string[]): Command
  * Converts command templates to CommandContent array, optionally filtered by workflow IDs.
  *
  * @param workflowFilter - If provided, only return contents whose id is in this array
+ * @param toolId - Optional tool identifier used for explicit tool-specific workflow transforms
  */
-export function getCommandContents(workflowFilter?: readonly string[]): CommandContent[] {
+export function getCommandContents(
+  workflowFilter?: readonly string[],
+  toolId?: string
+): CommandContent[] {
   const commandTemplates = getCommandTemplates(workflowFilter);
   return commandTemplates.map(({ template, id }) => ({
     id,
@@ -113,7 +227,7 @@ export function getCommandContents(workflowFilter?: readonly string[]): CommandC
     description: template.description,
     category: template.category,
     tags: template.tags,
-    body: template.content,
+    body: transformWorkflowInstructions(toolId, id, template.content),
   }));
 }
 

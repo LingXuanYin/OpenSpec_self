@@ -4,6 +4,7 @@ import {
   getCommandTemplates,
   getCommandContents,
   generateSkillContent,
+  transformWorkflowInstructions,
 } from '../../../src/core/shared/skill-generation.js';
 
 describe('skill-generation', () => {
@@ -182,6 +183,35 @@ describe('skill-generation', () => {
       const noFilter = getCommandContents(undefined);
       expect(noFilter).toHaveLength(all.length);
     });
+
+    it('should keep shared command bodies unchanged when no tool override is provided', () => {
+      const [content] = getCommandContents(['explore']);
+      expect(content.body).not.toContain('## Codex Team Protocol');
+      expect(content.body).toContain('Enter explore mode');
+    });
+
+    it('should prepend the Codex team-aware prelude for Codex command bodies', () => {
+      const [content] = getCommandContents(['explore'], 'codex');
+      expect(content.body).toContain('## Codex Team Protocol');
+      expect(content.body).toContain('Supported modes: `single`, `delegate`, `parallel`');
+      expect(content.body).toContain('Default mode for this workflow: `parallel`');
+      expect(content.body).toContain('### Compact Recovery');
+      expect(content.body).toContain('### Resource Hygiene');
+    });
+
+    it('should include artifact ownership guidance for Codex artifact workflows', () => {
+      const [content] = getCommandContents(['archive'], 'codex');
+      expect(content.body).toContain('Default mode for this workflow: `single`');
+      expect(content.body).toContain('### Single-Writer Rule');
+      expect(content.body).toContain('parallel analysis with serial final artifact authoring');
+    });
+
+    it('should include aggressive parallel apply guidance for Codex apply prompts', () => {
+      const [content] = getCommandContents(['apply'], 'codex');
+      expect(content.body).toContain('### Apply Mode Guidance');
+      expect(content.body).toContain('Default mode for this workflow: `parallel`');
+      expect(content.body).toContain('downgrade the workflow to `delegate` or `single`');
+    });
   });
 
   describe('generateSkillContent', () => {
@@ -296,6 +326,34 @@ describe('skill-generation', () => {
 
       expect(content).toContain('Some REPLACED text here.');
       expect(content).not.toContain('PLACEHOLDER');
+    });
+  });
+
+  describe('transformWorkflowInstructions', () => {
+    it('should preserve OpenCode command reference normalization', () => {
+      const transformed = transformWorkflowInstructions(
+        'opencode',
+        'apply',
+        'Use /opsx:apply after /opsx:new.'
+      );
+
+      expect(transformed).toContain('/opsx-apply');
+      expect(transformed).toContain('/opsx-new');
+      expect(transformed).not.toContain('/opsx:apply');
+      expect(transformed).not.toContain('/opsx:new');
+    });
+
+    it('should add compact recovery guidance for Codex skill instructions', () => {
+      const transformed = transformWorkflowInstructions(
+        'codex',
+        'propose',
+        'Original workflow body.'
+      );
+
+      expect(transformed).toContain('## Codex Team Protocol');
+      expect(transformed).toContain('Default mode for this workflow: `parallel`');
+      expect(transformed).toContain('write the active mode, current assumptions, blockers, and next intended step into the change artifacts');
+      expect(transformed).toContain('Original workflow body.');
     });
   });
 });

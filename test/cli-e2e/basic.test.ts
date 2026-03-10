@@ -95,8 +95,17 @@ describe('openspec CLI e2e basics', () => {
       // Check that skills were created for multiple tools
       const claudeSkillPath = path.join(emptyProjectDir, '.claude/skills/openspec-explore/SKILL.md');
       const cursorSkillPath = path.join(emptyProjectDir, '.cursor/skills/openspec-explore/SKILL.md');
+      const codexSkillPath = path.join(emptyProjectDir, '.codex/skills/openspec-explore/SKILL.md');
+      const codexPromptPath = path.join(codexHome, 'prompts', 'opsx-explore.md');
       expect(await fileExists(claudeSkillPath)).toBe(true);
       expect(await fileExists(cursorSkillPath)).toBe(true);
+      expect(await fileExists(codexSkillPath)).toBe(true);
+      expect(await fileExists(codexPromptPath)).toBe(true);
+
+      const codexPrompt = await fs.readFile(codexPromptPath, 'utf-8');
+      expect(codexPrompt).toMatch(/^---\n/);
+      expect(codexPrompt).toContain('argument-hint: command arguments');
+      expect(codexPrompt).toContain('## Codex Team Protocol');
     });
 
     it('initializes with --tools list option', async () => {

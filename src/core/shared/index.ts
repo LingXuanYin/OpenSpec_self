@@ -27,4 +27,5 @@ export {
   getCommandTemplates,
   getCommandContents,
   generateSkillContent,
+  transformWorkflowInstructions,
 } from './skill-generation.js';

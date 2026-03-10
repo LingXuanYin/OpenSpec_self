@@ -193,6 +193,35 @@ Old instructions content
   });
 
   describe('command updates', () => {
+    it('should update Codex skills and absolute prompt files with team-aware content', async () => {
+      const codexHome = path.join(testDir, 'codex-home');
+      process.env.CODEX_HOME = codexHome;
+
+      const skillsDir = path.join(testDir, '.codex', 'skills');
+      await fs.mkdir(path.join(skillsDir, 'openspec-explore'), {
+        recursive: true,
+      });
+      await fs.writeFile(
+        path.join(skillsDir, 'openspec-explore', 'SKILL.md'),
+        'old content'
+      );
+
+      await updateCommand.execute(testDir);
+
+      const updatedSkill = await fs.readFile(
+        path.join(skillsDir, 'openspec-explore', 'SKILL.md'),
+        'utf-8'
+      );
+      const promptFile = path.join(codexHome, 'prompts', 'opsx-explore.md');
+      const promptContent = await fs.readFile(promptFile, 'utf-8');
+
+      expect(updatedSkill).toContain('## Codex Team Protocol');
+      expect(updatedSkill).toContain('Default mode for this workflow: `parallel`');
+      expect(promptContent).toMatch(/^---\n/);
+      expect(promptContent).toContain('## Codex Team Protocol');
+      expect(promptContent).toContain('### Compact Recovery');
+    });
+
     it('should update opsx commands for configured Claude tool', async () => {
       // Set up a configured Claude tool
       const skillsDir = path.join(testDir, '.claude', 'skills');
@@ -1693,6 +1722,18 @@ content
   });
 
   describe('scanInstalledWorkflows', () => {
+    it('should detect installed workflows from absolute Codex prompt files', async () => {
+      const codexHome = path.join(testDir, 'codex-home');
+      process.env.CODEX_HOME = codexHome;
+
+      const promptDir = path.join(codexHome, 'prompts');
+      await fs.mkdir(promptDir, { recursive: true });
+      await fs.writeFile(path.join(promptDir, 'opsx-explore.md'), 'content');
+
+      const workflows = scanInstalledWorkflows(testDir, ['codex']);
+      expect(workflows).toContain('explore');
+    });
+
     it('should detect installed workflows across tools', async () => {
       // Create skills for Claude
       const claudeSkillsDir = path.join(testDir, '.claude', 'skills');

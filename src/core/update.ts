@@ -11,7 +11,6 @@ import ora from 'ora';
 import * as fs from 'fs';
 import { createRequire } from 'module';
 import { FileSystemUtils } from '../utils/file-system.js';
-import { transformToHyphenCommands } from '../utils/command-references.js';
 import { AI_TOOLS, OPENSPEC_DIR_NAME } from './config.js';
 import {
   generateCommands,
@@ -22,6 +21,7 @@ import {
   getSkillTemplates,
   getCommandContents,
   generateSkillContent,
+  transformWorkflowInstructions,
   getToolsWithSkillsDir,
   type ToolVersionStatus,
 } from './shared/index.js';
@@ -168,8 +168,6 @@ export class UpdateCommand {
 
     // 9. Determine what to generate based on delivery
     const skillTemplates = shouldGenerateSkills ? getSkillTemplates(desiredWorkflows) : [];
-    const commandContents = shouldGenerateCommands ? getCommandContents(desiredWorkflows) : [];
-
     // 10. Update tools (all if force, otherwise only those needing update)
     const toolsToUpdate = this.force ? configuredTools : [...toolsToUpdateSet];
     const updatedTools: string[] = [];
@@ -187,16 +185,23 @@ export class UpdateCommand {
 
       try {
         const skillsDir = path.join(resolvedProjectPath, tool.skillsDir, 'skills');
+        const commandContents = shouldGenerateCommands ? getCommandContents(desiredWorkflows, tool.value) : [];
 
         // Generate skill files if delivery includes skills
         if (shouldGenerateSkills) {
-          for (const { template, dirName } of skillTemplates) {
+          for (const { template, dirName, workflowId } of skillTemplates) {
             const skillDir = path.join(skillsDir, dirName);
             const skillFile = path.join(skillDir, 'SKILL.md');
 
-            // Use hyphen-based command references for OpenCode
-            const transformer = tool.value === 'opencode' ? transformToHyphenCommands : undefined;
-            const skillContent = generateSkillContent(template, OPENSPEC_VERSION, transformer);
+            const transformedInstructions = transformWorkflowInstructions(
+              tool.value,
+              workflowId,
+              template.instructions
+            );
+            const skillContent = generateSkillContent(
+              { ...template, instructions: transformedInstructions },
+              OPENSPEC_VERSION
+            );
             await FileSystemUtils.writeFile(skillFile, skillContent);
           }
 
@@ -648,8 +653,6 @@ export class UpdateCommand {
     const shouldGenerateSkills = delivery !== 'commands';
     const shouldGenerateCommands = delivery !== 'skills';
     const skillTemplates = shouldGenerateSkills ? getSkillTemplates(desiredWorkflows) : [];
-    const commandContents = shouldGenerateCommands ? getCommandContents(desiredWorkflows) : [];
-
     for (const toolId of selectedTools) {
       const tool = AI_TOOLS.find((t) => t.value === toolId);
       if (!tool?.skillsDir) continue;
@@ -658,16 +661,23 @@ export class UpdateCommand {
 
       try {
         const skillsDir = path.join(projectPath, tool.skillsDir, 'skills');
+        const commandContents = shouldGenerateCommands ? getCommandContents(desiredWorkflows, tool.value) : [];
 
         // Create skill files when delivery includes skills
         if (shouldGenerateSkills) {
-          for (const { template, dirName } of skillTemplates) {
+          for (const { template, dirName, workflowId } of skillTemplates) {
             const skillDir = path.join(skillsDir, dirName);
             const skillFile = path.join(skillDir, 'SKILL.md');
 
-            // Use hyphen-based command references for OpenCode
-            const transformer = tool.value === 'opencode' ? transformToHyphenCommands : undefined;
-            const skillContent = generateSkillContent(template, OPENSPEC_VERSION, transformer);
+            const transformedInstructions = transformWorkflowInstructions(
+              tool.value,
+              workflowId,
+              template.instructions
+            );
+            const skillContent = generateSkillContent(
+              { ...template, instructions: transformedInstructions },
+              OPENSPEC_VERSION
+            );
             await FileSystemUtils.writeFile(skillFile, skillContent);
           }
         }

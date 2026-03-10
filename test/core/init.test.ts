@@ -413,6 +413,31 @@ describe('InitCommand', () => {
   });
 
   describe('tool-specific adapters', () => {
+    it('should generate Codex skills and prompts with team-aware instructions', async () => {
+      const codexHome = path.join(testDir, 'codex-home');
+      process.env.CODEX_HOME = codexHome;
+
+      const initCommand = new InitCommand({ tools: 'codex', force: true });
+      await initCommand.execute(testDir);
+
+      const skillFile = path.join(testDir, '.codex', 'skills', 'openspec-explore', 'SKILL.md');
+      const promptFile = path.join(codexHome, 'prompts', 'opsx-explore.md');
+
+      expect(await fileExists(skillFile)).toBe(true);
+      expect(await fileExists(promptFile)).toBe(true);
+
+      const skillContent = await fs.readFile(skillFile, 'utf-8');
+      const promptContent = await fs.readFile(promptFile, 'utf-8');
+
+      expect(skillContent).toContain('## Codex Team Protocol');
+      expect(skillContent).toContain('Default mode for this workflow: `parallel`');
+      expect(skillContent).toContain('### Compact Recovery');
+      expect(promptContent).toMatch(/^---\n/);
+      expect(promptContent).toContain('argument-hint: command arguments');
+      expect(promptContent).toContain('## Codex Team Protocol');
+      expect(promptContent).toContain('Supported modes: `single`, `delegate`, `parallel`');
+    });
+
     it('should generate Gemini CLI commands as TOML files', async () => {
       const initCommand = new InitCommand({ tools: 'gemini', force: true });
       await initCommand.execute(testDir);
